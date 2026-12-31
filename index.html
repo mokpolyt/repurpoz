@@ -2,15 +2,16 @@
 <!--
 CONTENT STUDIO (one file)
 RUN: double-click this file.
-SUPABASE (optional): 1) run the SQL below in Supabase > SQL Editor.
+SUPABASE: 1) run the SQL below (set your password in it first).
 2) search this file for CONFIG and paste your Project URL and publishable key (never a secret key).
-3) after deploying, add your site address under Authentication > URL Configuration.
 VERCEL: upload this file (keep the name index.html) to a GitHub repo, import it in Vercel, preset "Other", Deploy.
 
--- Run once in Supabase: SQL Editor > New query > paste > Run.
-create table public.projects6634jk (
+-- Run in Supabase: SQL Editor > New query > paste > Run.
+-- FIRST change CHANGE-ME below to your password (at least 10 characters).
+-- Safe to run again, for example to change the password. Existing data is kept.
+
+create table if not exists public.projects6634jk (
   id6634jk uuid primary key,
-  user_id6634jk uuid not null default auth.uid() references auth.users(id) on delete cascade,
   title6634jk text not null,
   content6634jk text not null,
   language6634jk text not null,
@@ -20,9 +21,8 @@ create table public.projects6634jk (
   updated_at6634jk timestamptz not null default now()
 );
 
-create table public.contents6634jk (
+create table if not exists public.contents6634jk (
   id6634jk uuid primary key,
-  user_id6634jk uuid not null default auth.uid() references auth.users(id) on delete cascade,
   project_id6634jk uuid not null references public.projects6634jk(id6634jk) on delete cascade,
   format6634jk text not null,
   body6634jk text not null,
@@ -32,27 +32,52 @@ create table public.contents6634jk (
   created_at6634jk timestamptz not null default now(),
   updated_at6634jk timestamptz not null default now()
 );
+create index if not exists contents6634jk_project on public.contents6634jk (project_id6634jk);
 
-create index on public.projects6634jk (user_id6634jk);
-create index on public.contents6634jk (user_id6634jk);
-create index on public.contents6634jk (project_id6634jk);
+-- Remove the old per-account login rules, if they exist.
+drop policy if exists "own projects6634jk" on public.projects6634jk;
+drop policy if exists "own contents6634jk" on public.contents6634jk;
+alter table public.projects6634jk drop column if exists user_id6634jk;
+alter table public.contents6634jk drop column if exists user_id6634jk;
 
--- Row Level Security: each user can only see and change their own rows.
+-- Password (only a hash is stored; the website cannot read this table).
+create table if not exists public.gate6634jk (
+  id6634jk int primary key,
+  hash6634jk text not null
+);
+alter table public.gate6634jk enable row level security;
+revoke all on public.gate6634jk from anon, authenticated;
+
+do $$
+declare pw text := 'CHANGE-ME';
+begin
+  if pw = 'CHANGE-ME' or length(pw) < 10 then
+    raise exception 'Set your own password (at least 10 characters) in this script first.';
+  end if;
+  insert into public.gate6634jk values (1, encode(sha256(convert_to(pw, 'UTF8')), 'hex'))
+  on conflict (id6634jk) do update set hash6634jk = excluded.hash6634jk;
+end $$;
+
+create or replace function public.gate_ok6634jk() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.gate6634jk where hash6634jk = encode(sha256(decode(
+      coalesce(current_setting('request.headers', true)::json ->> 'x-app-password', ''), 'base64')), 'hex')
+  );
+$$;
+grant execute on function public.gate_ok6634jk() to anon;
+
 alter table public.projects6634jk enable row level security;
 alter table public.contents6634jk enable row level security;
 
-create policy "own projects6634jk" on public.projects6634jk for all to authenticated
-  using (user_id6634jk = (select auth.uid()))
-  with check (user_id6634jk = (select auth.uid()));
+drop policy if exists "gate projects6634jk" on public.projects6634jk;
+create policy "gate projects6634jk" on public.projects6634jk for all to anon
+  using ((select public.gate_ok6634jk())) with check ((select public.gate_ok6634jk()));
+drop policy if exists "gate contents6634jk" on public.contents6634jk;
+create policy "gate contents6634jk" on public.contents6634jk for all to anon
+  using ((select public.gate_ok6634jk())) with check ((select public.gate_ok6634jk()));
 
-create policy "own contents6634jk" on public.contents6634jk for all to authenticated
-  using (user_id6634jk = (select auth.uid()))
-  with check (
-    user_id6634jk = (select auth.uid())
-    and exists (select 1 from public.projects6634jk p where p.id6634jk = project_id6634jk and p.user_id6634jk = (select auth.uid()))
-  );
-
-grant select, insert, update, delete on public.projects6634jk, public.contents6634jk to authenticated;
+grant select, insert, update, delete on public.projects6634jk, public.contents6634jk to anon;
 -->
 <html lang="en">
 <head>
@@ -232,7 +257,7 @@ dialog[open] { animation: rise .25s ease-out; }
       </nav>
       <div class="account">
         <span id="mode-label" class="muted"></span>
-        <button id="sign-out" class="btn ghost small" hidden>Sign out</button>
+        <button id="sign-out" class="btn ghost small" hidden>Lock</button>
       </div>
     </aside>
     <main id="view" tabindex="-1"></main>
@@ -241,11 +266,9 @@ dialog[open] { animation: rise .25s ease-out; }
   <div id="auth" class="auth" hidden>
     <form id="auth-form" class="card auth-card">
       <div class="brand"><svg class="globe" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40"/><path d="M10 50h80M16 30h68M16 70h68"/><ellipse class="meridian" cx="50" cy="50" rx="40" ry="40"/><ellipse class="meridian" cx="50" cy="50" rx="40" ry="40"/><ellipse class="meridian" cx="50" cy="50" rx="40" ry="40"/><g class="orbit"><circle cx="50" cy="1" r="4"/></g></svg> Content Studio</div>
-      <p class="muted">Sign in, or create an account.</p>
-      <label>Email <input type="email" name="email" autocomplete="email" required></label>
-      <label>Password <input type="password" name="password" autocomplete="current-password" minlength="6" required></label>
-      <button class="btn primary" value="signin">Sign in</button>
-      <button class="btn" value="signup">Create account</button>
+      <p class="muted">Enter the password to open.</p>
+      <label>Password <input type="password" name="password" autocomplete="current-password" required></label>
+      <button class="btn primary">Unlock</button>
       <p id="auth-message" class="muted" role="status"></p>
     </form>
   </div>
@@ -262,8 +285,8 @@ dialog[open] { animation: rise .25s ease-out; }
    Never put a secret or service_role key in this file.
    ========================================================= */
 const CONFIG = {
-  SUPABASE_URL: 'https://gjyeknwtoofpuvoaftfj.supabase.co',
-  SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_HBf14rn-fWP8AZ_OaLFfag_V6qNKjk5'
+  SUPABASE_URL: '',
+  SUPABASE_PUBLISHABLE_KEY: ''
 };
 
 /* ---------- constants ---------- */
@@ -376,7 +399,7 @@ const CloudStore = {
       const { data, error } = await sb.from(table + DB_SUFFIX).select('*')
         .order('created_at' + DB_SUFFIX).order('id' + DB_SUFFIX).range(from, from + 999);
       if (error) throw error;
-      rows.push(...data.map(fromDb));
+      rows.push(...data.map(fromDb).map(({ user_id, ...row }) => row));
       if (data.length < 1000) return rows;
     }
   },
@@ -385,7 +408,7 @@ const CloudStore = {
     return { projects, contents };
   },
   async upsert(table, row) {
-    const { error } = await sb.from(table + DB_SUFFIX).upsert(toDb({ ...row, user_id: state.user.id }));
+    const { error } = await sb.from(table + DB_SUFFIX).upsert(toDb(row));
     if (error) throw error;
   },
   async remove(table, id) {
@@ -1087,33 +1110,35 @@ const loadScript = src => new Promise((resolve, reject) => {
 function showApp() {
   $('#auth').hidden = true;
   $('#app').hidden = false;
-  $('#mode-label').textContent = sb ? state.user.email : 'Local demo · saved in this browser';
+  $('#mode-label').textContent = sb ? 'Saved in Supabase' : 'Local demo · saved in this browser';
   $('#sign-out').hidden = !sb;
 }
 
-async function setUser(user) {
-  if (!user) {
-    state.user = null;
-    state.projects = [];
-    state.contents = [];
-    studioId = null;
-    studio.formats = null;
-    view.innerHTML = '';
-    if ($('#modal').open) $('#modal').close();
-    $('#app').hidden = true;
-    $('#auth').hidden = false;
-    return;
-  }
-  if (state.user && state.user.id === user.id) return; // token refresh: keep the page as is
-  state.user = user;
+const PASSWORD_KEY = 'content-studio-password';
+const remembered = {
+  get() { try { return localStorage.getItem(PASSWORD_KEY); } catch { return null; } },
+  set(v) { try { localStorage.setItem(PASSWORD_KEY, v); } catch {} },
+  clear() { try { localStorage.removeItem(PASSWORD_KEY); } catch {} }
+};
+
+// The password goes with every request and the database checks it.
+async function unlock(password) {
+  const header = btoa(String.fromCharCode(...new TextEncoder().encode(password)));
+  const client = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_PUBLISHABLE_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    global: { headers: { 'x-app-password': header } }
+  });
+  const { data, error } = await client.rpc('gate_ok6634jk');
+  if (error) throw new Error(`Could not check the password: ${error.message}`);
+  if (data !== true) return false;
+  sb = client;
+  Object.assign(state, await store.load());
+  state.user = true;
+  remembered.set(password);
   showApp();
-  try {
-    Object.assign(state, await store.load());
-    if (!location.hash.startsWith('#/')) history.replaceState(null, '', '#/dashboard');
-    render();
-  } catch (err) {
-    view.innerHTML = `<div class="empty">Could not load your data: ${esc(err.message)}<br>Check that you ran schema.sql, then reload.</div>`;
-  }
+  if (!location.hash.startsWith('#/')) history.replaceState(null, '', '#/dashboard');
+  render();
+  return true;
 }
 
 async function start() {
@@ -1127,34 +1152,45 @@ async function start() {
     return;
   }
 
+  const message = $('#auth-message');
   try {
     await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
-    sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_PUBLISHABLE_KEY);
   } catch (err) {
     $('#auth').hidden = false;
-    $('#auth-message').textContent = err.message;
+    message.textContent = err.message;
     return;
   }
   store = CloudStore;
 
-  $('#auth-form').addEventListener('submit', async e => {
-    e.preventDefault();
-    const { email, password } = Object.fromEntries(new FormData(e.target));
-    const message = $('#auth-message');
+  const attempt = async password => {
+    const button = $('#auth-form button');
+    button.disabled = true;
     message.textContent = 'Please wait…';
-    const signup = e.submitter && e.submitter.value === 'signup';
-    const { data, error } = signup
-      ? await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } })
-      : await sb.auth.signInWithPassword({ email, password });
-    message.textContent = error ? error.message : (signup && !data.session ? 'Check your email to confirm your account.' : '');
-  });
-  $('#sign-out').onclick = async () => {
-    if (unsaved() && !confirm('Sign out without saving your changes?')) return;
-    await sb.auth.signOut();
+    try {
+      const ok = await unlock(password);
+      message.textContent = ok ? '' : 'Wrong password.';
+      if (!ok) remembered.clear();
+    } catch (err) {
+      message.textContent = err.message;
+    }
+    button.disabled = false;
+    if (!state.user) $('#auth').hidden = false;
   };
 
-  // Defer: calling Supabase directly inside this callback can deadlock.
-  sb.auth.onAuthStateChange((_event, session) => setTimeout(() => setUser(session ? session.user : null), 0));
+  $('#auth-form').addEventListener('submit', e => {
+    e.preventDefault();
+    attempt(e.target.elements.password.value);
+  });
+  $('#sign-out').onclick = () => {
+    if (unsaved() && !confirm('Lock without saving your changes?')) return;
+    remembered.clear();
+    $$('[data-dirty]').forEach(el => { el.dataset.dirty = 'false'; });
+    location.reload();
+  };
+
+  const saved = remembered.get();
+  if (saved) await attempt(saved);
+  else $('#auth').hidden = false;
 }
 
 start();
