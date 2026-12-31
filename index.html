@@ -8,51 +8,51 @@ SUPABASE (optional): 1) run the SQL below in Supabase > SQL Editor.
 VERCEL: upload this file (keep the name index.html) to a GitHub repo, import it in Vercel, preset "Other", Deploy.
 
 -- Run once in Supabase: SQL Editor > New query > paste > Run.
-create table public.projects (
-  id uuid primary key,
-  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
-  title text not null,
-  content text not null,
-  language text not null,
-  audience text not null,
-  tone text not null,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+create table public.projects6634jk (
+  id6634jk uuid primary key,
+  user_id6634jk uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  title6634jk text not null,
+  content6634jk text not null,
+  language6634jk text not null,
+  audience6634jk text not null,
+  tone6634jk text not null,
+  created_at6634jk timestamptz not null default now(),
+  updated_at6634jk timestamptz not null default now()
 );
 
-create table public.contents (
-  id uuid primary key,
-  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
-  project_id uuid not null references public.projects(id) on delete cascade,
-  format text not null,
-  body text not null,
-  status text not null default 'Draft' check (status in ('Draft','Ready','Published')),
-  scheduled_on date,
-  variant int not null default 0,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+create table public.contents6634jk (
+  id6634jk uuid primary key,
+  user_id6634jk uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  project_id6634jk uuid not null references public.projects6634jk(id6634jk) on delete cascade,
+  format6634jk text not null,
+  body6634jk text not null,
+  status6634jk text not null default 'Draft' check (status6634jk in ('Draft','Ready','Published')),
+  scheduled_on6634jk date,
+  variant6634jk int not null default 0,
+  created_at6634jk timestamptz not null default now(),
+  updated_at6634jk timestamptz not null default now()
 );
 
-create index on public.projects (user_id);
-create index on public.contents (user_id);
-create index on public.contents (project_id);
+create index on public.projects6634jk (user_id6634jk);
+create index on public.contents6634jk (user_id6634jk);
+create index on public.contents6634jk (project_id6634jk);
 
 -- Row Level Security: each user can only see and change their own rows.
-alter table public.projects enable row level security;
-alter table public.contents enable row level security;
+alter table public.projects6634jk enable row level security;
+alter table public.contents6634jk enable row level security;
 
-create policy "own projects" on public.projects for all to authenticated
-  using (user_id = (select auth.uid()))
-  with check (user_id = (select auth.uid()));
+create policy "own projects6634jk" on public.projects6634jk for all to authenticated
+  using (user_id6634jk = (select auth.uid()))
+  with check (user_id6634jk = (select auth.uid()));
 
-create policy "own contents" on public.contents for all to authenticated
-  using (user_id = (select auth.uid()))
+create policy "own contents6634jk" on public.contents6634jk for all to authenticated
+  using (user_id6634jk = (select auth.uid()))
   with check (
-    user_id = (select auth.uid())
-    and exists (select 1 from public.projects p where p.id = project_id and p.user_id = (select auth.uid()))
+    user_id6634jk = (select auth.uid())
+    and exists (select 1 from public.projects6634jk p where p.id6634jk = project_id6634jk and p.user_id6634jk = (select auth.uid()))
   );
 
-grant select, insert, update, delete on public.projects, public.contents to authenticated;
+grant select, insert, update, delete on public.projects6634jk, public.contents6634jk to authenticated;
 -->
 <html lang="en">
 <head>
@@ -81,7 +81,7 @@ nav { display: flex; flex-direction: column; gap: 2px; }
 nav a { padding: 7px 10px; border-radius: 8px; color: var(--muted); font-weight: 500; }
 nav a:hover, nav a.active { background: #ececea; color: var(--text); }
 .account { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding: 0 8px; font-size: 12px; overflow-wrap: anywhere; }
-main { padding: 48px clamp(18px, 5vw, 64px) 80px; width: 100%; max-width: 1120px; margin: 0 auto; outline: none; }
+main { padding: 48px clamp(18px, 5vw, 64px) 80px; width: 100%; max-width: 1280px; margin: 0 auto; outline: none; }
 .page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 32px; }
 .page-head p { margin-top: 4px; }
 .card { background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
@@ -113,6 +113,9 @@ label { display: flex; flex-direction: column; gap: 6px; font-weight: 550; }
 input, select, textarea { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; width: 100%; }
 textarea { resize: vertical; line-height: 1.65; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.io { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.io .grid3 { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+.io .formats { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .formats { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
 .check { flex-direction: row; align-items: center; gap: 9px; border: 1px solid var(--line); border-radius: 9px; padding: 9px 11px; background: var(--bg); cursor: pointer; font-weight: 500; }
@@ -146,6 +149,7 @@ dialog::backdrop { background: rgba(20,20,18,.35); }
   #mode-label { max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   main { padding: 26px 14px 60px; }
   .grid3, .filters { grid-template-columns: 1fr; }
+  .io { grid-template-columns: minmax(0, 1fr); }
   .item { flex-wrap: wrap; }
   .cal > div { min-height: 62px; padding: 2px; }
   .event { font-size: 0; height: 8px; padding: 0; }
@@ -222,8 +226,7 @@ dialog[open] { animation: rise .25s ease-out; }
     <aside class="sidebar">
       <a class="brand" href="#/dashboard"><svg class="globe" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40"/><path d="M10 50h80M16 30h68M16 70h68"/><ellipse class="meridian" cx="50" cy="50" rx="40" ry="40"/><ellipse class="meridian" cx="50" cy="50" rx="40" ry="40"/><ellipse class="meridian" cx="50" cy="50" rx="40" ry="40"/><g class="orbit"><circle cx="50" cy="1" r="4"/></g></svg> Content Studio</a>
       <nav id="nav">
-        <a href="#/dashboard" data-nav="dashboard">Dashboard</a>
-        <a href="#/new" data-nav="new">New project</a>
+        <a href="#/dashboard" data-nav="dashboard">Studio</a>
         <a href="#/library" data-nav="library">Library</a>
         <a href="#/calendar" data-nav="calendar">Calendar</a>
       </nav>
@@ -259,8 +262,8 @@ dialog[open] { animation: rise .25s ease-out; }
    Never put a secret or service_role key in this file.
    ========================================================= */
 const CONFIG = {
-  SUPABASE_URL: '',
-  SUPABASE_PUBLISHABLE_KEY: ''
+  SUPABASE_URL: 'https://gjyeknwtoofpuvoaftfj.supabase.co',
+  SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_HBf14rn-fWP8AZ_OaLFfag_V6qNKjk5'
 };
 
 /* ---------- constants ---------- */
@@ -361,13 +364,19 @@ const LocalStore = {
   }
 };
 
+// Supabase table and column names end with this. The app itself uses the plain names.
+const DB_SUFFIX = '6634jk';
+const toDb = row => Object.fromEntries(Object.entries(row).map(([k, v]) => [k + DB_SUFFIX, v]));
+const fromDb = row => Object.fromEntries(Object.entries(row).map(([k, v]) => [k.slice(0, -DB_SUFFIX.length), v]));
+
 const CloudStore = {
   async all(table) {
     const rows = [];
     for (let from = 0; ; from += 1000) {
-      const { data, error } = await sb.from(table).select('*').order('created_at').order('id').range(from, from + 999);
+      const { data, error } = await sb.from(table + DB_SUFFIX).select('*')
+        .order('created_at' + DB_SUFFIX).order('id' + DB_SUFFIX).range(from, from + 999);
       if (error) throw error;
-      rows.push(...data);
+      rows.push(...data.map(fromDb));
       if (data.length < 1000) return rows;
     }
   },
@@ -376,11 +385,11 @@ const CloudStore = {
     return { projects, contents };
   },
   async upsert(table, row) {
-    const { error } = await sb.from(table).upsert({ ...row, user_id: state.user.id });
+    const { error } = await sb.from(table + DB_SUFFIX).upsert(toDb({ ...row, user_id: state.user.id }));
     if (error) throw error;
   },
   async remove(table, id) {
-    const { error } = await sb.from(table).delete().eq('id', id);
+    const { error } = await sb.from(table + DB_SUFFIX).delete().eq('id' + DB_SUFFIX, id);
     if (error) throw error;
   }
 };
@@ -552,11 +561,11 @@ function render() {
   if (!sb || state.user) {
     currentHash = location.hash;
     const [, page = 'dashboard', id] = location.hash.split('/');
-    const pages = { dashboard, new: () => projectForm(), edit: () => projectForm(id), project: () => projectPage(id), library, calendar };
+    const pages = { dashboard: studio, edit: () => projectForm(id), project: () => projectPage(id), library, calendar };
     const modal = $('#modal');
     if (modal.open) modal.close();
     $$('#nav a').forEach(a => a.classList.toggle('active', a.dataset.nav === page));
-    (pages[page] || dashboard)();
+    (pages[page] || studio)();
     window.scrollTo(0, 0);
   }
 }
@@ -577,49 +586,100 @@ function projectRow(p, actions = '') {
     ${actions}</div>`;
 }
 
-/* ---------- pages ---------- */
-function dashboard() {
-  const recent = [...state.projects].sort(byNewest).slice(0, 5);
-  const scheduled = state.contents.filter(c => c.scheduled_on && c.status !== 'Published').length;
-  view.innerHTML = `
-    <header class="hero"><div><h1>Dashboard</h1><p>One idea in, many formats out.</p>
-      <a class="btn primary" href="#/new">Create new project</a></div>${GLOBE}</header>
-    <section class="stats">
-      <div class="card panel stat"><span class="muted">Total projects</span><b id="stat-projects">${state.projects.length}</b></div>
-      <div class="card panel stat"><span class="muted">Generated content</span><b id="stat-contents">${state.contents.length}</b></div>
-      <div class="card panel stat"><span class="muted">Scheduled, not published</span><b>${scheduled}</b></div>
-    </section>
-    <div class="stack"><h2>Recent projects</h2>
-      ${recent.length ? `<div class="list">${recent.map(p => projectRow(p)).join('')}</div>`
-        : '<div class="empty">No projects yet. Create your first one to get started.</div>'}</div>`;
-}
+/* ---------- studio: input on the left, output on the right ---------- */
+let studioId = null;
 
-function projectForm(id) {
-  const existing = id && projectById(id);
-  if (id && !existing) return notFound();
-  const p = existing || { title: '', content: '', language: LANGUAGES[0], audience: AUDIENCES[0], tone: TONES[0] };
-  view.innerHTML = head(existing ? 'Edit project' : 'New project', 'Add your original content and choose how it should sound.') + `
-    <form id="project-form" class="stack">
-      <label>Project title <input name="title" maxlength="150" required value="${esc(p.title)}"></label>
-      <label>Original content <textarea name="content" rows="13" maxlength="100000" required placeholder="Paste an article, transcript, notes…">${esc(p.content)}</textarea></label>
-      <div class="row between">
-        <label class="btn small">Upload .txt<input type="file" id="file" accept=".txt,text/plain" hidden></label>
-        <span class="muted" id="chars"></span>
-      </div>
-      <div class="grid3">
-        <label>Language <select name="language">${options(LANGUAGES, p.language)}</select></label>
-        <label>Target audience <select name="audience">${options(AUDIENCES, p.audience)}</select></label>
-        <label>Tone of voice <select name="tone">${options(TONES, p.tone)}</select></label>
-      </div>
-      <div class="row"><button class="btn primary">${existing ? 'Save changes' : 'Create project'}</button>
-        <a class="btn ghost" href="${existing ? '#/project/' + esc(p.id) : '#/dashboard'}">Cancel</a></div>
-    </form>`;
+function studio() {
+  const saved = studioId && projectById(studioId);
+  if (!saved) studioId = null;
+  const p = saved || { title: '', content: '', language: LANGUAGES[0], audience: AUDIENCES[0], tone: TONES[0] };
+  const items = saved ? contentsOf(saved.id).sort((a, b) => b.created_at.localeCompare(a.created_at)) : [];
+  const picked = studio.formats || ['threads', 'caption'];
+  view.innerHTML = head('Studio', 'Paste your content, choose formats, get your output.', '<button class="btn" id="clear">New input</button>') + `
+    <div class="io">
+      <form id="studio-form" class="card panel stack">
+        <h2>Input</h2>
+        <label>Original content <textarea name="content" rows="12" maxlength="100000" required placeholder="Paste an article, transcript, notes…">${esc(p.content)}</textarea></label>
+        <div class="row between">
+          <label class="btn small">Upload .txt<input type="file" id="file" accept=".txt,text/plain" hidden></label>
+          <span class="muted" id="chars"></span>
+        </div>
+        <label>Title (optional) <input name="title" maxlength="150" value="${esc(p.title)}"></label>
+        <div class="grid3">
+          <label>Language <select name="language">${options(LANGUAGES, p.language)}</select></label>
+          <label>Audience <select name="audience">${options(AUDIENCES, p.audience)}</select></label>
+          <label>Tone <select name="tone">${options(TONES, p.tone)}</select></label>
+        </div>
+        <div class="row between"><b>Output formats</b><button type="button" class="btn ghost small" id="select-all">Select all</button></div>
+        <div class="formats">${Object.entries(FORMATS).map(([k, f]) => `<label class="check"><input type="checkbox" value="${k}" ${picked.includes(k) ? 'checked' : ''}>${f.name}</label>`).join('')}</div>
+        <div class="row"><button class="btn primary" value="draft">Generate</button><button class="btn" value="claude">Use Claude.ai (copy and paste)</button></div>
+        <p class="muted">Generate is instant and rearranges your own sentences. It does not translate or change tone. Language, audience and tone apply to the Claude.ai option only (no API key needed).</p>
+      </form>
+      <section class="stack" aria-live="polite">
+        <h2>Output (${items.length})</h2>
+        ${items.map(resultCard).join('') || '<div class="empty">Your generated content will appear here.</div>'}
+      </section>
+    </div>`;
 
-  const form = $('#project-form');
+  const form = $('#studio-form');
   const area = form.elements.content;
   const count = () => { $('#chars').textContent = `${area.value.length.toLocaleString()} characters`; };
+  const selected = () => $$('.formats input:checked', form).map(i => i.value);
   count();
-  form.addEventListener('input', () => { form.dataset.dirty = 'true'; count(); });
+  form.addEventListener('input', e => {
+    studio.formats = selected();
+    if (e.target.type !== 'checkbox') form.dataset.dirty = 'true';
+    count();
+  });
+  $('#select-all').onclick = () => { $$('.formats input', form).forEach(i => { i.checked = true; }); studio.formats = selected(); };
+  $('#clear').onclick = () => {
+    if (unsaved() && !confirm('Discard unsaved changes?')) return;
+    studioId = null;
+    studio();
+  };
+  bindUpload(form, count);
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const mode = e.submitter ? e.submitter.value : 'draft';
+    const keys = selected();
+    const fields = Object.fromEntries(new FormData(form));
+    fields.content = fields.content.trim();
+    if (!fields.content) return toast('Add some content first.');
+    if (!keys.length) return toast('Select at least one format.');
+    if ($$('.result[data-dirty="true"]', view).length && !confirm('Generating reloads the output. Discard unsaved edits?')) return;
+    fields.title = fields.title.trim() || shorten(fields.content.split('\n')[0], 60);
+    const buttons = $$('button', form);
+    buttons.forEach(b => { b.disabled = true; });
+    try {
+      const existing = studioId && projectById(studioId);
+      const project = await save('projects', { ...(existing || { id: uid(), created_at: now() }), ...fields });
+      studioId = project.id;
+      form.dataset.dirty = 'false';
+      if (mode === 'claude') {
+        buttons.forEach(b => { b.disabled = false; });
+        return claudeDialog(project, keys);
+      }
+      const errors = [];
+      let made = 0;
+      for (const format of keys) {
+        try {
+          await save('contents', newContent(project.id, format, quickDraft(project, format)));
+          made++;
+        } catch (err) { errors.push(err.message); }
+      }
+      $$('[data-dirty]', view).forEach(el => { el.dataset.dirty = 'false'; });
+      render();
+      toast(errors.length ? `${made} created. ${errors[0]}` : `${made} output(s) created and saved`);
+    } catch (err) {
+      buttons.forEach(b => { b.disabled = false; });
+      toast(err.message);
+    }
+  });
+  items.forEach(c => bindResult(c, saved));
+}
+
+function bindUpload(form, count) {
+  const area = form.elements.content;
   $('#file').addEventListener('change', async e => {
     const file = e.target.files[0];
     e.target.value = '';
@@ -634,6 +694,35 @@ function projectForm(id) {
     form.dataset.dirty = 'true';
     count();
   });
+}
+
+function projectForm(id) {
+  const existing = projectById(id);
+  if (!existing) return notFound();
+  const p = existing;
+  view.innerHTML = head('Edit project', 'Add your original content and choose how it should sound.') + `
+    <form id="project-form" class="stack">
+      <label>Project title <input name="title" maxlength="150" required value="${esc(p.title)}"></label>
+      <label>Original content <textarea name="content" rows="13" maxlength="100000" required placeholder="Paste an article, transcript, notes…">${esc(p.content)}</textarea></label>
+      <div class="row between">
+        <label class="btn small">Upload .txt<input type="file" id="file" accept=".txt,text/plain" hidden></label>
+        <span class="muted" id="chars"></span>
+      </div>
+      <div class="grid3">
+        <label>Language <select name="language">${options(LANGUAGES, p.language)}</select></label>
+        <label>Target audience <select name="audience">${options(AUDIENCES, p.audience)}</select></label>
+        <label>Tone of voice <select name="tone">${options(TONES, p.tone)}</select></label>
+      </div>
+      <div class="row"><button class="btn primary">Save changes</button>
+        <a class="btn ghost" href="#/project/${esc(p.id)}">Cancel</a></div>
+    </form>`;
+
+  const form = $('#project-form');
+  const area = form.elements.content;
+  const count = () => { $('#chars').textContent = `${area.value.length.toLocaleString()} characters`; };
+  count();
+  form.addEventListener('input', () => { form.dataset.dirty = 'true'; count(); });
+  bindUpload(form, count);
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const fields = Object.fromEntries(new FormData(form));
@@ -643,7 +732,7 @@ function projectForm(id) {
     const button = $('button', form);
     button.disabled = true;
     try {
-      const row = await save('projects', { ...(existing || { id: uid(), created_at: now() }), ...fields });
+      const row = await save('projects', { ...existing, ...fields });
       form.dataset.dirty = 'false';
       go('#/project/' + row.id);
     } catch (err) {
@@ -902,7 +991,7 @@ function pickDialog(day) {
 
 /* ---------- library ---------- */
 function library() {
-  view.innerHTML = head('Library', 'Every original and everything made from it.', '<a class="btn primary" href="#/new">New project</a>') + `
+  view.innerHTML = head('Library', 'Every original and everything made from it.', '<a class="btn primary" href="#/dashboard">Open Studio</a>') + `
     <div class="filters">
       <input id="search" type="search" placeholder="Search projects and content" aria-label="Search">
       <select id="format" aria-label="Filter by format"><option value="">All formats</option>
@@ -1007,6 +1096,8 @@ async function setUser(user) {
     state.user = null;
     state.projects = [];
     state.contents = [];
+    studioId = null;
+    studio.formats = null;
     view.innerHTML = '';
     if ($('#modal').open) $('#modal').close();
     $('#app').hidden = true;
@@ -1021,7 +1112,7 @@ async function setUser(user) {
     if (!location.hash.startsWith('#/')) history.replaceState(null, '', '#/dashboard');
     render();
   } catch (err) {
-    view.innerHTML = `<div class="empty">Could not load your data: ${esc(err.message)}<br>Check that you ran supabase.sql, then reload.</div>`;
+    view.innerHTML = `<div class="empty">Could not load your data: ${esc(err.message)}<br>Check that you ran schema.sql, then reload.</div>`;
   }
 }
 
