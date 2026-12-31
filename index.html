@@ -151,12 +151,76 @@ dialog::backdrop { background: rgba(20,20,18,.35); }
   .event { font-size: 0; height: 8px; padding: 0; }
   input, select, textarea { font-size: 16px; }
 }
+
+/* ---------- color and motion ---------- */
+:root { --accent: #6d28d9; --line: #e9e5f5; --surface: #f8f6ff; --grad: linear-gradient(120deg, #6d28d9, #c026d3 55%, #e11d48); }
+.sidebar { background: linear-gradient(180deg, #f3efff, #fdf0f8 55%, #eef8ff); }
+.brand { align-items: center; }
+h1 { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; width: fit-content; max-width: 100%; overflow-wrap: anywhere; }
+nav a:hover { background: #fff; transform: translateX(2px); }
+nav a.active { background: var(--grad); color: #fff; }
+nav a { transition: transform .15s, background .15s; }
+.btn { transition: transform .15s, box-shadow .15s, filter .15s; }
+.btn:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(109,40,217,.15); }
+.btn.primary { background: var(--grad); border-color: transparent; }
+.btn.primary:hover { opacity: 1; filter: brightness(1.1); }
+.stat:nth-child(1) { background: #f1ecff; border-color: #ddd0ff; } .stat:nth-child(1) b { color: #6d28d9; }
+.stat:nth-child(2) { background: #ffeaf4; border-color: #fbcfe6; } .stat:nth-child(2) b { color: #be185d; }
+.stat:nth-child(3) { background: #e6f6ff; border-color: #c3e6fb; } .stat:nth-child(3) b { color: #0369a1; }
+.stat, .result { transition: transform .2s, box-shadow .2s; }
+.stat:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(109,40,217,.12); }
+.result { border-top: 3px solid #a855f7; }
+.result:nth-child(3n+2) { border-top-color: #ec4899; }
+.result:nth-child(3n) { border-top-color: #0ea5e9; }
+.result:hover { box-shadow: 0 10px 26px rgba(109,40,217,.1); }
+.chip { background: #f1ecff; border-color: #ddd0ff; color: #5b21b6; }
+.chip.Draft { background: #fff5e0; border-color: #fbe2ab; color: #92500a; }
+.check:has(input:checked) { border-color: #a855f7; background: #f6efff; }
+.check input { accent-color: var(--accent); }
+.item { transition: background .15s; }
+.item:hover { background: #fbf9ff; }
+.day-num.today { background: var(--grad); }
+
+.hero { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 28px 32px; margin-bottom: 24px; border-radius: 20px; color: #fff; background: linear-gradient(120deg, #5b21b6, #a21caf, #be123c, #1d4ed8, #5b21b6); background-size: 300% 100%; animation: flow 14s linear infinite; }
+.hero h1 { background: none; color: #fff; }
+.hero p { margin: 6px 0 18px; opacity: .92; }
+.hero .btn.primary { background: #fff; color: #5b21b6; }
+.hero .globe { width: 130px; height: 130px; flex: none; animation: float 4s ease-in-out infinite; }
+
+.globe { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.5; flex: none; overflow: visible; }
+.brand .globe { color: #7c3aed; }
+.globe * { vector-effect: non-scaling-stroke; }
+.meridian { transform-origin: 50px 50px; animation: spin 3s cubic-bezier(.37,0,.63,1) infinite alternate; }
+.meridian:nth-of-type(3) { animation-delay: -1s; }
+.meridian:nth-of-type(4) { animation-delay: -2s; }
+.orbit { transform-origin: 50px 50px; animation: orbit 5s linear infinite; }
+.orbit circle { fill: #facc15; stroke: none; }
+
+main > * { animation: rise .45s ease-out backwards; }
+main > *:nth-child(2) { animation-delay: .07s; }
+main > *:nth-child(3) { animation-delay: .14s; }
+main > .hero { animation: rise .45s ease-out backwards, flow 14s linear infinite; }
+dialog[open] { animation: rise .25s ease-out; }
+
+@keyframes spin { from { transform: scaleX(1); } to { transform: scaleX(-1); } }
+@keyframes orbit { to { transform: rotate(360deg); } }
+@keyframes float { 50% { transform: translateY(-8px); } }
+@keyframes flow { to { background-position: 300% 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+
+@media (max-width: 760px) {
+  .hero { padding: 22px 18px; }
+  .hero .globe { width: 76px; height: 76px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
 </style>
 </head>
 <body>
   <div id="app" class="app" hidden>
     <aside class="sidebar">
-      <a class="brand" href="#/dashboard"><span class="logo">C</span> Content Studio</a>
+      <a class="brand" href="#/dashboard"><svg class="globe" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40"/><path d="M10 50h80M16 30h68M16 70h68"/><ellipse class="meridian" cx="50" cy="50" rx="40" ry="40"/><ellipse class="meridian" cx="50" cy="50" rx="40" ry="40"/><ellipse class="meridian" cx="50" cy="50" rx="40" ry="40"/><g class="orbit"><circle cx="50" cy="1" r="4"/></g></svg> Content Studio</a>
       <nav id="nav">
         <a href="#/dashboard" data-nav="dashboard">Dashboard</a>
         <a href="#/new" data-nav="new">New project</a>
@@ -173,7 +237,7 @@ dialog::backdrop { background: rgba(20,20,18,.35); }
 
   <div id="auth" class="auth" hidden>
     <form id="auth-form" class="card auth-card">
-      <div class="brand"><span class="logo">C</span> Content Studio</div>
+      <div class="brand"><svg class="globe" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40"/><path d="M10 50h80M16 30h68M16 70h68"/><ellipse class="meridian" cx="50" cy="50" rx="40" ry="40"/><ellipse class="meridian" cx="50" cy="50" rx="40" ry="40"/><ellipse class="meridian" cx="50" cy="50" rx="40" ry="40"/><g class="orbit"><circle cx="50" cy="1" r="4"/></g></svg> Content Studio</div>
       <p class="muted">Sign in, or create an account.</p>
       <label>Email <input type="email" name="email" autocomplete="email" required></label>
       <label>Password <input type="password" name="password" autocomplete="current-password" minlength="6" required></label>
@@ -215,6 +279,8 @@ const AUDIENCES = ['General audience', 'Content creators', 'Small business owner
 const TONES = ['Friendly', 'Professional', 'Casual', 'Bold', 'Educational', 'Inspirational', 'Witty'];
 const STATUSES = ['Draft', 'Ready', 'Published'];
 const PROMPT_MARK = 'CONTENT-STUDIO-REQUEST';
+
+const GLOBE = '<svg class="globe" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40"/><path d="M10 50h80M16 30h68M16 70h68"/><ellipse class="meridian" cx="50" cy="50" rx="40" ry="40"/><ellipse class="meridian" cx="50" cy="50" rx="40" ry="40"/><ellipse class="meridian" cx="50" cy="50" rx="40" ry="40"/><g class="orbit"><circle cx="50" cy="1" r="4"/></g></svg>';
 
 /* ---------- helpers ---------- */
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -515,7 +581,9 @@ function projectRow(p, actions = '') {
 function dashboard() {
   const recent = [...state.projects].sort(byNewest).slice(0, 5);
   const scheduled = state.contents.filter(c => c.scheduled_on && c.status !== 'Published').length;
-  view.innerHTML = head('Dashboard', 'One idea in, many formats out.', '<a class="btn primary" href="#/new">Create new project</a>') + `
+  view.innerHTML = `
+    <header class="hero"><div><h1>Dashboard</h1><p>One idea in, many formats out.</p>
+      <a class="btn primary" href="#/new">Create new project</a></div>${GLOBE}</header>
     <section class="stats">
       <div class="card panel stat"><span class="muted">Total projects</span><b id="stat-projects">${state.projects.length}</b></div>
       <div class="card panel stat"><span class="muted">Generated content</span><b id="stat-contents">${state.contents.length}</b></div>
