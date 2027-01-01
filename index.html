@@ -282,8 +282,8 @@ dialog[open] { animation: rise .25s ease-out; }
    Never put a secret or service_role key in this file.
    ========================================================= */
 const CONFIG = {
-  SUPABASE_URL: '',
-  SUPABASE_PUBLISHABLE_KEY: ''
+  SUPABASE_URL: 'https://gjyeknwtoofpuvoaftfj.supabase.co',
+  SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_HBf14rn-fWP8AZ_OaLFfag_V6qNKjk5'
 };
 
 /* ---------- constants ---------- */
@@ -1038,6 +1038,29 @@ const remembered = {
   clear() { try { localStorage.removeItem(PASSWORD_KEY); } catch {} }
 };
 
+// Copy projects saved by the local demo in this browser into Supabase (asked once per unlock until done).
+async function importLocal() {
+  const local = LocalStore.read();
+  const have = { projects: new Set(state.projects.map(r => r.id)), contents: new Set(state.contents.map(r => r.id)) };
+  const projects = local.projects.filter(p => !have.projects.has(p.id));
+  const known = new Set([...have.projects, ...local.projects.map(p => p.id)]);
+  const contents = local.contents.filter(c => !have.contents.has(c.id) && known.has(c.project_id));
+  if (!projects.length && !contents.length) return;
+  if (!confirm(`This browser has ${projects.length} project(s) and ${contents.length} piece(s) of content that are not in Supabase. Copy them there now?`)) return;
+  try {
+    // Projects go first: each piece of content must point to an existing project.
+    for (const [table, rows] of [['projects', projects], ['contents', contents]]) {
+      for (const row of rows) {
+        await store.upsert(table, row);
+        state[table].push(row);
+      }
+    }
+    toast('Copied to Supabase');
+  } catch (err) {
+    toast(`Copy stopped: ${err.message}. Your browser copy is unchanged.`);
+  }
+}
+
 // The password goes with every request and the database checks it.
 async function unlock(password) {
   const header = btoa(String.fromCharCode(...new TextEncoder().encode(password)));
@@ -1054,6 +1077,8 @@ async function unlock(password) {
   remembered.set(password);
   showApp();
   if (!location.hash.startsWith('#/')) history.replaceState(null, '', '#/dashboard');
+  render();
+  await importLocal();
   render();
   return true;
 }
